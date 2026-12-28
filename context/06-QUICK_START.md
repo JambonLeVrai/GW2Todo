@@ -288,7 +288,20 @@ import { stringify } from 'https://cdn.jsdelivr.net/npm/@iarna/toml@2.2.5/+esm';
 
 ## Testing rapide
 
-### Avec serveur local (obligatoire)
+### Mode standalone (sans serveur, file://) — recommandé pour l'usage quotidien
+Les modules ES sont bloqués en `file://` (CORS, origin `null`), donc on génère un bundle unique en **script classique**, que `file://` sait charger :
+
+```bash
+cd C:\Dev\GW2Todo
+node tools/build-standalone.mjs
+```
+
+Puis **double-clic sur `index-standalone.html`** — aucun serveur requis.
+- Génère `assets/js/bundle.js` + `index-standalone.html` (gitignorés, artefacts de build)
+- La config TOML est embarquée en fallback (le `fetch` de `defaultConfig.toml` échoue en `file://`, `getDefaultConfig()` retombe sur la config hardcodée)
+- À relancer après chaque modification des fichiers dans `assets/js/`
+
+### Avec serveur local (développement)
 L'application utilise des modules ES (`<script type="module">` + `import`), que les navigateurs **bloquent en `file://`** (erreur CORS, origin `null`). Il faut donc toujours la servir en HTTP :
 
 ```bash
@@ -302,19 +315,6 @@ Puis ouvrir **http://localhost:8000** dans le navigateur.
 ### Alternative : Live Server (VS Code)
 Clic droit sur `index.html` → « Open with Live Server » (sert automatiquement en HTTP sur un port local).
 
-```bash
-# Python
-python -m http.server 8000
-
-# Node.js (nécessite npm)
-npx serve
-
-# PHP
-php -S localhost:8000
-```
-
-Puis ouvrez `http://localhost:8000` dans votre navigateur.
-
 ---
 
 ## Résolution des problèmes courants
@@ -326,8 +326,8 @@ Access to script at 'file:///C:/Dev/GW2Todo/assets/js/main.js' from origin 'null
 has been blocked by CORS policy: Cross origin requests are only supported for
 protocol schemes: http, https, ...
 ```
-**Solution** : ne PAS ouvrir le fichier en `file://`. Lancer un serveur local (`python -m http.server 8000`) et ouvrir `http://localhost:8000`. Les modules ES exigent une origine HTTP(S).
-- Vérifier que le serveur sert les `.js` avec le bon MIME type (`application/javascript`)
+**Solution** : ouvrir `index-standalone.html` (build `node tools/build-standalone.mjs`, voir ci-dessus) qui fonctionne en `file://`, OU lancer un serveur local (`python -m http.server 8000`) et ouvrir `http://localhost:8000`. Les modules ES exigent une origine HTTP(S).
+- En mode serveur, vérifier que les `.js` sont servis avec le bon MIME type (`application/javascript`)
 - Ne pas lancer Chrome avec `--allow-file-access-from-files` (contournement non sécurisé)
 
 ### Problème : LocalStorage ne sauvegarde pas

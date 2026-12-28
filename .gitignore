@@ -1,1 +1,4 @@
 .history/
+# artefacts du build standalone (générés par tools/build-standalone.mjs)
+assets/js/bundle.js
+index-standalone.html
