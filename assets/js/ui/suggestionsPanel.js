@@ -65,7 +65,7 @@ export async function refreshSuggestions() {
     if (!els.list) return;
 
     if (!hasApiKey()) {
-        renderMessage('Aucune clé API GW2 enregistrée. Renseignez-la dans ⚙️ → Global Settings (scopes requis : account, characters, inventories).');
+        renderMessage('Aucune clé API GW2 enregistrée. Renseignez-la dans ⚙️ → Global Settings (permissions requises : account, wallet, characters, inventories).');
         return;
     }
 

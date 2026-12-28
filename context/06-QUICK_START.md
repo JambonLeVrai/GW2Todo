@@ -314,7 +314,7 @@ Après chaque édition de la config dans l'éditeur (« Save & Export to default
 ### Suggestions automatiques (clé API GW2)
 L'onglet **Suggestions** croise votre inventaire GW2 (via l'API officielle) avec les timers d'events de la config pour proposer quoi faire en priorité :
 
-1. Créez une clé API sur https://account.arena.net/applications avec les scopes **`account`**, **`characters`**, **`inventories`**.
+1. Créez une clé API sur https://account.arena.net/applications avec les permissions **`account`**, **`wallet`**, **`characters`**, **`inventories`** (les 4 sont nécessaires — `wallet` sert à lire Ley Line Crystal / Airship Part).
 2. ⚙️ → onglet **Global Settings** → collez la clé → « Enregistrer la clé » (stockée en localStorage uniquement) → « Tester la clé » pour valider.
 3. Ouvrez l'onglet **Suggestions** → « Refresh » (auto-refresh toutes les 60 s quand l'onglet est visible).
 

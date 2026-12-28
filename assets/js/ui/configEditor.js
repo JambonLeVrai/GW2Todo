@@ -796,8 +796,8 @@ export function setupEditorEventListeners() {
             try {
                 const r = await validateApiKey();
                 setApiKeyStatus(r.missing.length
-                    ? `Compte ${r.name} — scopes manquants : ${r.missing.join(', ')}`
-                    : `OK — compte ${r.name}, scopes ${r.scopes.join(', ')}`, r.missing.length > 0);
+                    ? `Compte ${r.name} — permissions manquantes : ${r.missing.join(', ')}`
+                    : `OK — compte ${r.name}, permissions : ${r.scopes.join(', ')}`, r.missing.length > 0);
             } catch (error) {
                 setApiKeyStatus('Erreur : ' + error.message, true);
             }

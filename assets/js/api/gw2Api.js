@@ -61,7 +61,8 @@ export async function apiGet(path) {
 export async function validateApiKey() {
     const tokeninfo = await apiGet('/tokeninfo');
     const account = await apiGet('/account');
-    const scopes = tokeninfo.scopes || [];
+    // /v2/tokeninfo renvoie les permissions dans "permissions" (pas "scopes")
+    const scopes = tokeninfo.permissions || tokeninfo.scopes || [];
     const missing = REQUIRED_SCOPES.filter(s => !scopes.includes(s));
     return { name: account.name || '?', scopes, missing };
 }
