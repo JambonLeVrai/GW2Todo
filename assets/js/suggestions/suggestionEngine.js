@@ -47,18 +47,18 @@ export const SUGGESTION_RULES = [
     { id: 'curious-lowland-honeycomb', currencyId: 103038, currencyName: 'Curious Lowland Honeycomb', threshold: 100, type: 'zone_loop', activities: ['Lowland Shore'] },
     { id: 'curious-mursaat-currency', currencyId: 102494, currencyName: 'Curious Mursaat Currency', threshold: 100, type: 'zone_loop', activities: ['Janthir Syntri'] },
     { id: 'curious-mursaat-ruin-shard', currencyId: 104331, currencyName: 'Curious Mursaat Ruin Shard', threshold: 100, type: 'zone_loop', activities: ['Mistburned Barrens'] },
-    // --- SotO (seuil 1000, meta quand up) ---
-    { id: 'static-charge', currencyId: 100375, currencyName: 'Static Charge', threshold: 1000, type: 'meta', activities: ["Unlocking the Wizard's Tower"] },
-    { id: 'stardust', currencyId: 100045, currencyName: 'Pinch of Stardust', threshold: 1000, type: 'meta', activities: ['Defense of Amnytas'] },
-    // --- HoT (seuil 1000) ---
-    { id: 'aurillium', currencyId: 75012, currencyName: 'Lump of Aurillium', threshold: 1000, type: 'meta', activities: ['Battle in Tarir'] },
+    // --- SotO (seuil 1000, meta quand up). Static Charge & Stardust = monnaies wallet ---
+    { id: 'static-charge', currencyId: 72, currencyName: 'Static Charge (wallet)', threshold: 1000, type: 'meta', activities: ["Unlocking the Wizard's Tower"] },
+    { id: 'stardust', currencyId: 73, currencyName: 'Pinch of Stardust (wallet)', threshold: 1000, type: 'meta', activities: ['Defense of Amnytas'] },
+    // --- HoT (seuil 1000). Aurillium & Ley Line Crystal = monnaies wallet ---
+    { id: 'aurillium', currencyId: 22, currencyName: 'Lump of Aurillium (wallet)', threshold: 1000, type: 'meta', activities: ['Battle in Tarir'] },
     { id: 'ley-line-crystal', currencyId: 20, currencyName: 'Ley Line Crystal (wallet)', threshold: 1000, type: 'meta', activities: ['Chak Gerent'] },
     // Airship Parts = events en boucle dans Verdant Brink -> priorité basse (pas de meta timer)
     { id: 'airship-part', currencyId: 19, currencyName: 'Airship Part (wallet)', threshold: 1000, type: 'low', activities: ['Verdant Brink (events en boucle)'] },
     // --- Inner Nayos 3e zone (meta pas sur timer -> priorité basse). Calcified Gasp = monnaie wallet (id 75) ---
     { id: 'calcified-gasp', currencyId: 75, currencyName: 'Calcified Gasp (wallet)', threshold: 1000, type: 'low', activities: ['Inner Nayos'] },
-    // --- Rifts (seuil 4000, priorité la plus basse) ---
-    { id: 'fine-rift-essence', currencyId: 100078, extraIds: [104747], currencyName: 'Fine Rift Essence', threshold: 4000, type: 'low', activities: ['Rifts'] },
+    // --- Rifts (seuil 4000, priorité la plus basse). Fine Rift Essence = monnaie wallet (id 78) ---
+    { id: 'fine-rift-essence', currencyId: 78, currencyName: 'Fine Rift Essence (wallet)', threshold: 4000, type: 'low', activities: ['Rifts'] },
     // --- Events toujours prioritaires quand up (pas de seuil) ---
     { id: 'drakkar', type: 'always_event', activities: ['Drakkar'] },
     { id: 'hammerhart-rumble', type: 'always_event', activities: ['Hammerhart Rumble'] },

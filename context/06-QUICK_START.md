@@ -320,13 +320,13 @@ L'onglet **Suggestions** croise votre inventaire GW2 (via l'API officielle) avec
 
 Règles implémentées (seuils de monnaies, `assets/js/suggestions/suggestionEngine.js`) :
 - **P1** : Drakkar et Hammerhart Rumble quand l'event est up (±5 min), sans condition de monnaie.
-- **P2** : meta imminente (±5 min) dont la monnaie est sous le seuil — writs EoD (100) → Aetherblade Assault / Kaineng Blackout / Aspenwood + Gang War / Battle for the Jade Sea ; Curious Mursaat Remnants (100) → A Titanic Voyage ; Static Charge (1000) → Unlocking the Wizard's Tower ; Pinch of Stardust (1000) → Defense of Amnytas. Si aucune meta n'est imminente, les zones Janthir (shards < 100) passent P2.
+- **P2** : meta imminente (±5 min) dont la monnaie est sous le seuil — writs EoD (100) → Aetherblade Assault / Kaineng Blackout / Aspenwood + Gang War / Battle for the Jade Sea ; Curious Mursaat Remnants (100, material) → A Titanic Voyage ; Static Charge (1000, **wallet id 72**) → Unlocking the Wizard's Tower ; Pinch of Stardust (1000, **wallet id 73**) → Defense of Amnytas. Si aucune meta n'est imminente, les zones Janthir (matériaux curious < 100) passent P2.
 - **P3** : zones Janthir (matériaux « curious » < 100 : Curious Lowland Honeycomb 103038 → Lowland Shore, Curious Mursaat Currency 102494 → Janthir Syntri, Curious Mursaat Ruin Shard 104331 → Mistburned Barrens) quand une meta est imminente. Sans meta imminente, elles passent P2.
 - **P4** : metas dont la monnaie manque mais event pas imminente (à prévoir, avec prochain horaire).
-- **P5** : Calcified Gasp (< 1000, monnaie wallet id 75, Inner Nayos — meta pas sur timer), Fine Rift Essence (< 4000) et **Airship Part** (< 1000, wallet id 19, Verdant Brink — events en boucle, pas de meta timer).
+- **P5** : Calcified Gasp (< 1000, **wallet id 75**, Inner Nayos — meta pas sur timer), Fine Rift Essence (< 4000, **wallet id 78**) et **Airship Part** (< 1000, wallet id 19, Verdant Brink — events en boucle, pas de meta timer).
 
-L'inventaire est lu depuis le **material storage** (`/account/materials` : writs, aurillium, remnants, curious…), le **wallet** (`/account/wallet` : Airship Part, Ley Line Crystal, Calcified Gasp), l'inventaire partagé, la banque et les sacs des personnages. Le cache inventaire est rechargé toutes les 30 min (le message « Chargement… » n'apparaît qu'au premier chargement ; le recalcul des timers se fait chaque minute depuis le cache).
-- **HoT** (seuil 1000) : Lump of Aurillium → Battle in Tarir ; Ley Line Crystal (wallet, id 20) → Chak Gerent. Airship Part (wallet, id 19) en P5.
+L'inventaire est lu depuis le **material storage** (`/account/materials` : writs, remnants, curious…), le **wallet** (`/account/wallet` : Aurillium 22, Ley Line Crystal 20, Airship Part 19, Calcified Gasp 75, Static Charge 72, Stardust 73, Fine Rift Essence 78…), l'inventaire partagé, la banque et les sacs des personnages. Le cache inventaire est rechargé toutes les 30 min (le message « Chargement… » n'apparaît qu'au premier chargement ; le recalcul des timers se fait chaque minute depuis le cache).
+- **HoT** (seuil 1000, monnaies **wallet**) : Lump of Aurillium (id 22) → Battle in Tarir ; Ley Line Crystal (id 20) → Chak Gerent. Airship Part (id 19) en P5.
 
 Note : Ley Line Crystal et Airship Part sont des monnaies du **wallet** (`/v2/account/wallet`, scope `wallet` ajouté), pas des items d'inventaire — l'app lit donc aussi le wallet.
 
