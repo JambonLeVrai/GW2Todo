@@ -295,8 +295,12 @@ event_times = ["11:00", "17:00", "23:00"]`;
  * @returns {Promise<Object>} La configuration par défaut parsée
  */
 export async function getDefaultConfig() {
+    // 1) Config TOML embarquée par le build standalone (mode file://, où fetch est bloqué)
+    if (typeof window !== 'undefined' && window.GW2TODO_EMBEDDED_CONFIG_TOML) {
+        return parseToml(window.GW2TODO_EMBEDDED_CONFIG_TOML);
+    }
     try {
-        // Essayer de charger depuis le fichier defaultConfig.toml
+        // 2) Charger depuis le fichier defaultConfig.toml (mode serveur HTTP)
         const response = await fetch('./assets/js/config/defaultConfig.toml');
         if (response.ok) {
             const tomlString = await response.text();
@@ -306,7 +310,7 @@ export async function getDefaultConfig() {
         console.warn('Could not load defaultConfig.toml, using fallback:', error);
     }
     
-    // Fallback sur la config hardcodée
+    // 3) Fallback sur la config hardcodée
     return parseToml(DEFAULT_CONFIG_TOML);
 }
 

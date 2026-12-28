@@ -9,7 +9,7 @@
  * - Exporter la configuration vers defaultConfig.toml
  */
 
-import { state } from '../state/stateManager.js';
+import { state, saveStateToLocalStorage, loadStateFromLocalStorage } from '../state/stateManager.js';
 import { exportConfigToString } from '../config/configManager.js';
 
 // ============================================
@@ -643,6 +643,68 @@ function exportToDefaultConfig() {
 }
 
 // ============================================
+// Export / Import de l'état complet (JSON)
+// ============================================
+
+/**
+ * Exporte la configuration + la progression des tâches en fichier JSON téléchargeable
+ */
+function exportStateToJson() {
+    try {
+        const data = {
+            app: 'GW2Todo',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            config: state.config,
+            tasksState: loadStateFromLocalStorage()
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gw2todo-etat.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        console.log('State exported to gw2todo-etat.json');
+    } catch (error) {
+        console.error('Failed to export state:', error);
+        alert('Export failed: ' + error.message);
+    }
+}
+
+/**
+ * Importe un état JSON (config + progression), le persiste, puis recharge la page
+ * @param {File} file
+ */
+function importStateFromJson(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const data = JSON.parse(reader.result);
+            if (!data || typeof data !== 'object') throw new Error('not an object');
+            if (data.tasksState) {
+                state.tasks = data.tasksState.tasks || {};
+                state.currentTab = data.tasksState.currentTab || 'daily';
+                state.lastResetCheckTime = data.tasksState.lastResetCheckTime || 0;
+                state.lastResetPeriods = data.tasksState.lastResetPeriods || {};
+            }
+            if (data.config) {
+                state.config = data.config;
+            }
+            saveStateToLocalStorage();
+            console.log('State imported, reloading...');
+            location.reload();
+        } catch (error) {
+            console.error('Failed to import state:', error);
+            alert('Invalid state file: ' + error.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+// ============================================
 // Setup des écouteurs
 // ============================================
 
@@ -684,6 +746,23 @@ export function setupEditorEventListeners() {
     
     if (editorElements.addWeeklyTaskBtn) {
         editorElements.addWeeklyTaskBtn.addEventListener('click', () => addTask('weekly'));
+    }
+    
+    // Export / import de l'état (onglet Global Settings)
+    const exportStateBtn = document.getElementById('btnExportState');
+    const importStateBtn = document.getElementById('btnImportState');
+    const importStateFile = document.getElementById('importStateFile');
+    if (exportStateBtn) {
+        exportStateBtn.addEventListener('click', exportStateToJson);
+    }
+    if (importStateBtn && importStateFile) {
+        importStateBtn.addEventListener('click', () => importStateFile.click());
+        importStateFile.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                importStateFromJson(e.target.files[0]);
+            }
+            e.target.value = '';
+        });
     }
     
     // Validation des inputs de temps (24h format)

@@ -304,6 +304,13 @@ Puis **double-clic sur `index-standalone.html`** — aucun serveur requis.
 - La config TOML est embarquée en fallback (le `fetch` de `defaultConfig.toml` échoue en `file://`, `getDefaultConfig()` retombe sur la config hardcodée)
 - À relancer après chaque modification des fichiers dans `assets/js/`
 
+### ⚠ file:// vs http://localhost : deux origines localStorage différentes
+`localStorage` est cloisonné par origine : l'état (progression des tâches) enregistré en `http://localhost:8000` n'est PAS visible en `file://` (et inversement). Idem pour la config : en `file://`, le `fetch` de `defaultConfig.toml` est bloqué, mais le build standalone **embarque le vrai `defaultConfig.toml`** dans `index-standalone.html` (`window.GW2TODO_EMBEDDED_CONFIG_TOML`), donc la config est correcte.
+
+**Pour migrer ta progression** (une fois) : ouvrir `http://localhost:8000` → ⚙️ → onglet « Global Settings » → **Export state (JSON)** ; puis ouvrir via `GW2Todo.bat` (file://) → ⚙️ → « Global Settings » → **Import state (JSON)** avec le fichier exporté.
+
+Après chaque édition de la config dans l'éditeur (« Save & Export to defaultConfig.toml »), remplace `assets/js/config/defaultConfig.toml` par le fichier téléchargé : le prochain `GW2Todo.bat` ré-embarquera la nouvelle config.
+
 ### Avec serveur local (développement)
 L'application utilise des modules ES (`<script type="module">` + `import`), que les navigateurs **bloquent en `file://`** (erreur CORS, origin `null`). Il faut donc toujours la servir en HTTP :
 

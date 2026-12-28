@@ -132,7 +132,11 @@
                     <div class="config-panel" id="configSettingsPanel">
                         <h3>Global Settings</h3>
                         <div class="config-section">
-                            <p>Global configuration settings will appear here.</p>
+                            <p>Export / import the full application state (configuration + task progress) as JSON.
+                            Useful to migrate between origins (file:// vs http://localhost:8000) or to back up.</p>
+                            <button class="btn btn--secondary" id="btnExportState">Export state (JSON)</button>
+                            <button class="btn btn--secondary" id="btnImportState">Import state (JSON)</button>
+                            <input type="file" id="importStateFile" accept="application/json,.json" style="display:none">
                         </div>
                     </div>
                 </div>

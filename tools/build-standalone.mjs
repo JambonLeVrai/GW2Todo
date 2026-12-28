@@ -45,9 +45,22 @@ if (!moduleTag.test(html)) {
     console.error('ERREUR : la balise <script type="module" src="assets/js/main.js"> est introuvable dans index.html');
     process.exit(1);
 }
+
+// En file://, fetch('./assets/js/config/defaultConfig.toml') est bloqué par CORS :
+// on embarque donc le VRAI fichier TOML du projet dans la page standalone.
+const tomlPath = join(root, 'assets/js/config/defaultConfig.toml');
+const tomlContent = readFileSync(tomlPath, 'utf8');
+// JSON.stringify neutralise quotes/backticks ; on échappe en plus </script>
+const embedScript = '<script>window.GW2TODO_EMBEDDED_CONFIG_TOML = '
+    + JSON.stringify(tomlContent).replace(/<\/script/gi, '<\\/script')
+    + ';</script>';
+console.log(`• Embedding de ${tomlPath.replace(root, '.')} (${tomlContent.length} octets)`);
+
 const standalone = html.replace(
     moduleTag,
-    '<!-- bundle standalone (script classique, compatible file://) -->\n'
+    '<!-- config TOML embarquée (file:// bloque le fetch) -->\n'
+    + '    ' + embedScript + '\n'
+    + '<!-- bundle standalone (script classique, compatible file://) -->\n'
     + '    <script src="assets/js/bundle.js" defer></script>'
 );
 writeFileSync(standaloneOut, standalone);
