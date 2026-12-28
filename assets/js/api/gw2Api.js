@@ -15,7 +15,7 @@
 const API_BASE = 'https://api.guildwars2.com/v2';
 const API_KEY_STORAGE = 'gw2todo_api_key';
 
-export const REQUIRED_SCOPES = ['account', 'characters', 'inventories'];
+export const REQUIRED_SCOPES = ['account', 'wallet', 'characters', 'inventories'];
 
 export function getApiKey() {
     try {
@@ -97,6 +97,16 @@ export async function fetchItemCounts(itemIds) {
     const add = (id, count) => {
         if (wanted.has(id)) counts[id] = (counts[id] || 0) + count;
     };
+
+    // Wallet du compte (monnaies : Airship Part = 19, Ley Line Crystal = 20, etc.)
+    try {
+        const wallet = await apiGet('/account/wallet');
+        for (const c of wallet) {
+            if (typeof c.id === 'number' && typeof c.value === 'number') add(c.id, c.value);
+        }
+    } catch (e) {
+        console.warn('fetchItemCounts: /account/wallet ignoré (scope wallet ?):', e.message);
+    }
 
     // Inventaire partagé du compte + banque
     for (const path of ['/account/inventory', '/account/bank']) {
