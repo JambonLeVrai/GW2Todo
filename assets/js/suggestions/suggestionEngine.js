@@ -53,8 +53,8 @@ export const SUGGESTION_RULES = [
     // --- HoT (seuil 1000) ---
     { id: 'aurillium', currencyId: 75012, currencyName: 'Lump of Aurillium', threshold: 1000, type: 'meta', activities: ['Battle in Tarir'] },
     { id: 'ley-line-crystal', currencyId: 20, currencyName: 'Ley Line Crystal (wallet)', threshold: 1000, type: 'meta', activities: ['Chak Gerent'] },
-    // Airship Parts = events en boucle dans Auric Basin -> priorité basse (pas de meta timer)
-    { id: 'airship-part', currencyId: 19, currencyName: 'Airship Part (wallet)', threshold: 1000, type: 'low', activities: ['Auric Basin (events en boucle)'] },
+    // Airship Parts = events en boucle dans Verdant Brink -> priorité basse (pas de meta timer)
+    { id: 'airship-part', currencyId: 19, currencyName: 'Airship Part (wallet)', threshold: 1000, type: 'low', activities: ['Verdant Brink (events en boucle)'] },
     // --- Inner Nayos 3e zone (meta pas sur timer -> priorité basse) ---
     { id: 'calcified-gasp', currencyId: 101868, currencyName: 'Calcified Gasp', threshold: 1000, type: 'low', activities: ['Inner Nayos'] },
     // --- Rifts (seuil 4000, priorité la plus basse) ---

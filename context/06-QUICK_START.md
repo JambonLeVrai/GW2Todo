@@ -323,7 +323,7 @@ Règles implémentées (seuils de monnaies, `assets/js/suggestions/suggestionEng
 - **P2** : meta imminente (±5 min) dont la monnaie est sous le seuil — writs EoD (100) → Aetherblade Assault / Kaineng Blackout / Aspenwood + Gang War / Battle for the Jade Sea ; Curious Mursaat Remnants (100) → A Titanic Voyage ; Static Charge (1000) → Unlocking the Wizard's Tower ; Pinch of Stardust (1000) → Defense of Amnytas. Si aucune meta n'est imminente, les zones Janthir (shards < 100) passent P2.
 - **P3** : zones Janthir (Shards of Lowland Shore / Janthir Syntri / Mistburned Barrens < 100) quand une meta est imminente.
 - **P4** : metas dont la monnaie manque mais event pas imminente (à prévoir, avec prochain horaire).
-- **P5** : Calcified Gasp (< 1000, Inner Nayos — meta pas sur timer), Fine Rift Essence (< 4000) et **Airship Part** (< 1000, Auric Basin — events en boucle, pas de meta timer).
+- **P5** : Calcified Gasp (< 1000, Inner Nayos — meta pas sur timer), Fine Rift Essence (< 4000) et **Airship Part** (< 1000, Verdant Brink — events en boucle, pas de meta timer).
 - **HoT** (seuil 1000) : Lump of Aurillium → Battle in Tarir ; Ley Line Crystal (wallet, id 20) → Chak Gerent. Airship Part (wallet, id 19) en P5.
 
 Note : Ley Line Crystal et Airship Part sont des monnaies du **wallet** (`/v2/account/wallet`, scope `wallet` ajouté), pas des items d'inventaire — l'app lit donc aussi le wallet.
