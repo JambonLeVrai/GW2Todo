@@ -109,8 +109,8 @@ export async function fetchItemCounts(itemIds) {
         console.warn('fetchItemCounts: /account/wallet ignoré (scope wallet ?):', e.message);
     }
 
-    // Inventaire partagé du compte + banque
-    for (const path of ['/account/inventory', '/account/bank']) {
+    // Material storage (c'est là que sont les writs, aurillium, remnants, etc.) + inventaire partagé + banque
+    for (const path of ['/account/materials', '/account/inventory', '/account/bank']) {
         try {
             const data = await apiGet(path);
             const slots = [];

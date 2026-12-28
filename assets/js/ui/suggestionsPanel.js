@@ -9,13 +9,17 @@ import { state } from '../state/stateManager.js';
 import { hasApiKey, fetchItemCounts } from '../api/gw2Api.js';
 import { SUGGESTION_RULES, computeSuggestions } from '../suggestions/suggestionEngine.js';
 
-const REFRESH_INTERVAL_MS = 60000;
+const REFRESH_INTERVAL_MS = 60000;      // recalcul de l'affichage (timers) chaque minute
+const INVENTORY_TTL_MS = 30 * 60 * 1000; // re-fetch de l'inventaire toutes les 30 min
 
 const els = {
     list: null,
     meta: null,
     refreshBtn: null
 };
+
+// Cache inventaire : évite de recharger l'API à chaque affichage
+let inventoryCache = { counts: {}, fetchedAt: 0, scannedAt: null };
 
 function escapeHtml(str) {
     const div = document.createElement('div');
@@ -45,23 +49,28 @@ export function initSuggestionsPanel() {
     els.refreshBtn = document.getElementById('btnRefreshSuggestions');
 
     if (els.refreshBtn) {
-        els.refreshBtn.addEventListener('click', refreshSuggestions);
+        els.refreshBtn.addEventListener('click', () => refreshSuggestions(true));
     }
 
     state.timers.suggestionsInterval = setInterval(() => {
         const pane = document.getElementById('suggestionsPane');
         if (pane && pane.classList.contains('tab-pane--active')) {
-            refreshSuggestions();
+            refreshSuggestions(false);
         }
     }, REFRESH_INTERVAL_MS);
 
-    renderMessage('Cliquez sur « Refresh » (ou changez d\'onglet) après avoir renseigné votre clé API GW2 dans ⚙️ → Global Settings.');
+    // Premier chargement (affiche le message "Chargement…" une seule fois)
+    refreshSuggestions(false);
 }
 
 /**
- * Recharge l'inventaire via l'API GW2 et recalcule les suggestions.
+ * Recalcule les suggestions depuis le cache inventaire.
+ * Ne re-fetch l'API GW2 que si le cache a plus de 30 min (ou forceFetch),
+ * et n'affiche le message de chargement que lors du tout premier fetch.
+ *
+ * @param {boolean} forceFetch - true = recharger l'inventaire maintenant (bouton Refresh)
  */
-export async function refreshSuggestions() {
+export async function refreshSuggestions(forceFetch = false) {
     if (!els.list) return;
 
     if (!hasApiKey()) {
@@ -69,16 +78,23 @@ export async function refreshSuggestions() {
         return;
     }
 
-    renderMessage('Chargement de l\'inventaire via l\'API GW2…');
-    try {
-        const ids = SUGGESTION_RULES.flatMap(r => [r.currencyId, ...(r.extraIds || [])].filter(Boolean));
-        const { counts, scannedAt } = await fetchItemCounts(ids);
-        const suggestions = computeSuggestions({ counts, config: state.config, now: new Date() });
-        renderSuggestions(suggestions, scannedAt);
-    } catch (error) {
-        console.error('refreshSuggestions:', error);
-        renderMessage('Erreur API GW2 : ' + escapeHtml(error.message), true);
+    const stale = !inventoryCache.fetchedAt || (Date.now() - inventoryCache.fetchedAt > INVENTORY_TTL_MS);
+    if (stale || forceFetch) {
+        const firstTime = !inventoryCache.fetchedAt;
+        if (firstTime) renderMessage('Chargement de l\'inventaire via l\'API GW2…');
+        try {
+            const ids = SUGGESTION_RULES.flatMap(r => [r.currencyId, ...(r.extraIds || [])].filter(Boolean));
+            const { counts, scannedAt } = await fetchItemCounts(ids);
+            inventoryCache = { counts, fetchedAt: Date.now(), scannedAt };
+        } catch (error) {
+            console.error('refreshSuggestions:', error);
+            // Si on a déjà un cache, on le garde et on continue sans message
+            if (firstTime) renderMessage('Erreur API GW2 : ' + escapeHtml(error.message), true);
+        }
     }
+
+    const suggestions = computeSuggestions({ counts: inventoryCache.counts, config: state.config, now: new Date() });
+    renderSuggestions(suggestions, inventoryCache.scannedAt);
 }
 
 function renderMessage(html, isError = false) {
@@ -105,7 +121,8 @@ function renderSuggestions(suggestions, scannedAt) {
     if (!els.list) return;
 
     if (els.meta) {
-        els.meta.textContent = `Inventaire scanné à ${new Date(scannedAt).toLocaleTimeString()} — ${suggestions.length} suggestion(s)`;
+        const when = scannedAt ? new Date(scannedAt).toLocaleTimeString() : 'jamais';
+        els.meta.textContent = `Inventaire scanné à ${when} (cache 30 min) — ${suggestions.length} suggestion(s)`;
     }
 
     if (!suggestions.length) {
