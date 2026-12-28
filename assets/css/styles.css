@@ -42,8 +42,8 @@
     
     /* Text Colors */
     --text-primary: #2C3E50;         /* Dark Slate Gray - Primary text */
-    --text-secondary: #7F8C8D;       /* Medium Gray - Secondary text */
-    --text-muted: #BDC3C7;          /* Light Gray - Muted text */
+    --text-secondary: #5D6D7E;       /* Gray - Secondary text (5.3:1 sur blanc) */
+    --text-muted: #64748B;          /* Slate Gray - Muted text (4.8:1 sur blanc, lisible) */
     --text-inverse: #FFFFFF;        /* White - Inverse text */
     
     /* Background Colors */
