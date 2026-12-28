@@ -12,13 +12,14 @@
  *   boucle, prioritaires s'il n'y a pas de meta imminente
  * - SotO : Static Charge (1000) -> Unlocking the Wizard's Tower quand up ;
  *   Pinch of Stardust (1000) -> Defense of Amnytas quand up
- * - Inner Nayos (3e zone, meta PAS sur timer) : Calcified Gasp (1000),
- *   priorité inférieure aux events
- * - Fine Rift Essence (4000) : priorité la plus basse
+ * - Inner Nayos (3e zone, meta PAS sur timer) : Calcified Gasp (1000) et
+ *   Fine Rift Essence (4000) : activités solo, même priorité que les zones
+ *   Janthir (zone_loop)
  * - Drakkar et Hammerhart Rumble : toujours prioritaires quand l'event est up
  *   (démarre dans < 5 min ou démarré depuis < 5 min), sans condition de seuil.
  *
- * Les timers d'events viennent des event_times des tâches de la config.
+ * Les timers d'events viennent des event_times des tâches de la config,
+ * interprétés en UTC (comme getNextEventTime de timeUtils).
  */
 
 // ============================================
@@ -55,10 +56,10 @@ export const SUGGESTION_RULES = [
     { id: 'ley-line-crystal', currencyId: 20, currencyName: 'Ley Line Crystal', threshold: 1000, type: 'meta', activities: ['Chak Gerent'] },
     // Airship Parts = events en boucle dans Verdant Brink -> priorité basse (pas de meta timer)
     { id: 'airship-part', currencyId: 19, currencyName: 'Airship Part', threshold: 1000, type: 'low', activities: ['Verdant Brink (events en boucle)'] },
-    // --- Inner Nayos 3e zone (meta pas sur timer -> priorité basse). Calcified Gasp = monnaie wallet (id 75) ---
-    { id: 'calcified-gasp', currencyId: 75, currencyName: 'Calcified Gasp', threshold: 1000, type: 'low', activities: ['Inner Nayos'] },
-    // --- Rifts (seuil 4000, priorité la plus basse). Fine Rift Essence = monnaie wallet (id 78) ---
-    { id: 'fine-rift-essence', currencyId: 78, currencyName: 'Fine Rift Essence', threshold: 4000, type: 'low', activities: ['Rifts'] },
+    // --- Inner Nayos 3e zone (meta pas sur timer) : même priorité que les zones Janthir (solo). Calcified Gasp = wallet id 75 ---
+    { id: 'calcified-gasp', currencyId: 75, currencyName: 'Calcified Gasp', threshold: 1000, type: 'zone_loop', activities: ['Inner Nayos'] },
+    // --- Rifts (seuil 4000) : même priorité que les zones (solo). Fine Rift Essence = wallet id 78 ---
+    { id: 'fine-rift-essence', currencyId: 78, currencyName: 'Fine Rift Essence', threshold: 4000, type: 'zone_loop', activities: ['Rifts'] },
     // --- Events toujours prioritaires quand up (pas de seuil) ---
     { id: 'drakkar', type: 'always_event', activities: ['Drakkar'] },
     { id: 'hammerhart-rumble', type: 'always_event', activities: ['Hammerhart Rumble'] },
@@ -80,6 +81,8 @@ function parseTimeStr(t) {
 
 /**
  * Calcule la prochaine occurrence et la dernière occurrence d'un event.
+ * Les event_times sont interprétés en UTC (fuseau des event timers GW2),
+ * comme getNextEventTime de timeUtils — sinon décalage en heure locale (Paris).
  * @param {string[]} eventTimes - ex: ["01:30", "03:30"]
  * @param {string|null} eventDay - ex: "saturday" (null = tous les jours)
  * @param {Date} now
@@ -88,23 +91,24 @@ function parseTimeStr(t) {
 export function getEventWindow(eventTimes, eventDay, now) {
     const times = (eventTimes || []).map(parseTimeStr);
     if (!times.length) return { nextInMin: null, lastAgoMin: null, nextAt: null, lastAt: null };
+    const nowMs = now.getTime();
+    const todayUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     const candidates = [];
     for (let d = 0; d < 8; d++) {
-        const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
-        if (eventDay && DAYS[day.getDay()] !== String(eventDay).toLowerCase()) continue;
+        const dayStart = todayUTC + d * 86400000;
+        const dayDate = new Date(dayStart);
+        if (eventDay && DAYS[dayDate.getUTCDay()] !== String(eventDay).toLowerCase()) continue;
         for (const [h, m] of times) {
-            const dt = new Date(day);
-            dt.setHours(h, m, 0, 0);
-            candidates.push(dt);
+            candidates.push(new Date(dayStart + h * 3600000 + m * 60000));
         }
     }
-    const future = candidates.filter(c => c > now).sort((a, b) => a - b);
-    const past = candidates.filter(c => c <= now).sort((a, b) => b - a);
+    const future = candidates.filter(c => c.getTime() > nowMs).sort((a, b) => a - b);
+    const past = candidates.filter(c => c.getTime() <= nowMs).sort((a, b) => b - a);
     const nextAt = future.length ? future[0] : null;
     const lastAt = past.length ? past[0] : null;
     return {
-        nextInMin: nextAt ? (nextAt - now) / 60000 : null,
-        lastAgoMin: lastAt ? (now - lastAt) / 60000 : null,
+        nextInMin: nextAt ? (nextAt.getTime() - nowMs) / 60000 : null,
+        lastAgoMin: lastAt ? (nowMs - lastAt.getTime()) / 60000 : null,
         nextAt,
         lastAt
     };

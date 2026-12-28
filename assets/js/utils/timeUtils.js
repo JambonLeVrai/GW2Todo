@@ -222,99 +222,59 @@ export function formatLongTimeRemaining(time) {
  */
 export function getNextEventTime(eventTimes, eventDay = null) {
     if (!eventTimes || eventTimes.length === 0) return null;
-    
+
+    // Les event_times de la config sont interprétés en UTC (fuseau des event timers GW2).
+    // Évite le décalage quand le navigateur est en heure locale (ex: Paris UTC+1/+2).
     const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const nowMs = now.getTime();
     const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    
-    // Parser toutes les heures d'event
+
+    const todayUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     const eventDates = [];
-    
-    // Calculer à partir d'aujourd'hui
-    let currentDate = new Date(today);
-    
-    // Si eventDay est spécifié, trouver le prochain jour correspondant
+    const addDay = (dayStartUTC) => {
+        for (const timeStr of eventTimes) {
+            const [hours, minutes] = parseTime(timeStr);
+            eventDates.push(new Date(dayStartUTC + hours * 3600000 + minutes * 60000));
+        }
+    };
+
     if (eventDay) {
         const targetDayIndex = DAYS.indexOf(eventDay.toLowerCase());
         if (targetDayIndex === -1) return null; // Jour invalide
-        
-        const currentDayIndex = currentDate.getDay();
+        const currentDayIndex = now.getUTCDay();
         let daysToAdd = (targetDayIndex - currentDayIndex + 7) % 7;
-        
-        // Si on est déjà passé l'heure aujourd'hui pour ce jour
         if (daysToAdd === 0) {
-            // Vérifier si on peut encore avoir un event aujourd'hui
-            const todayEvents = [];
-            for (const timeStr of eventTimes) {
-                const [hours, minutes] = parseTime(timeStr);
-                const eventDate = new Date(today);
-                eventDate.setHours(hours, minutes, 0, 0);
-                todayEvents.push(eventDate);
-            }
-            
-            // Vérifier si un event aujourd'hui est encore dans le futur
-            const futureTodayEvent = todayEvents.find(ed => ed >= now);
-            if (futureTodayEvent) {
-                // On a un event aujourd'hui qui est encore dans le futur
-                currentDate = today;
-            } else {
-                // Tous les events d'aujourd'hui sont passés, prendre la semaine prochaine
-                daysToAdd = 7;
-            }
+            // Vérifier si un event d'aujourd'hui (UTC) est encore dans le futur
+            const hasFutureToday = eventTimes.some(t => {
+                const [h, m] = parseTime(t);
+                return todayUTC + h * 3600000 + m * 60000 >= nowMs;
+            });
+            if (!hasFutureToday) daysToAdd = 7; // tous passés -> semaine prochaine
         }
-        
-        currentDate.setDate(currentDate.getDate() + daysToAdd);
+        addDay(todayUTC + daysToAdd * 86400000);
+    } else {
+        addDay(todayUTC);               // aujourd'hui
+        addDay(todayUTC + 86400000);    // demain
     }
-    
-    // Générer les dates d'event pour la date calculée
-    for (const timeStr of eventTimes) {
-        const [hours, minutes] = parseTime(timeStr);
-        const eventDate = new Date(currentDate);
-        eventDate.setHours(hours, minutes, 0, 0);
-        eventDates.push(eventDate);
-    }
-    
-    // Si eventDay n'est pas spécifié, aussi vérifier aujourd'hui et demain
-    if (!eventDay) {
-        // Ajouter aujourd'hui
-        for (const timeStr of eventTimes) {
-            const [hours, minutes] = parseTime(timeStr);
-            const eventDate = new Date(today);
-            eventDate.setHours(hours, minutes, 0, 0);
-            eventDates.push(eventDate);
-        }
-        
-        // Ajouter demain
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        for (const timeStr of eventTimes) {
-            const [hours, minutes] = parseTime(timeStr);
-            const eventDate = new Date(tomorrow);
-            eventDate.setHours(hours, minutes, 0, 0);
-            eventDates.push(eventDate);
-        }
-    }
-    
+
     // Trouver le prochain event
     let nextEvent = null;
     let minDiff = Infinity;
-    
     for (const eventDate of eventDates) {
-        const diff = eventDate - now;
-        
+        const diff = eventDate.getTime() - nowMs;
         if (diff >= 0 && diff < minDiff) {
             minDiff = diff;
             nextEvent = eventDate;
         }
     }
-    
+
     if (nextEvent) {
-        const timeString = `${String(nextEvent.getHours()).padStart(2, '0')}:${String(nextEvent.getMinutes()).padStart(2, '0')}`;
-        const dayName = nextEvent.toLocaleDateString('en-US', { weekday: 'long' });
+        const timeString = `${String(nextEvent.getUTCHours()).padStart(2, '0')}:${String(nextEvent.getUTCMinutes()).padStart(2, '0')}`;
+        const dayName = nextEvent.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
         const timeUntil = getTimeUntil(nextEvent);
         return { nextTime: nextEvent, timeString, dayName, timeUntil };
     }
-    
+
     return null;
 }
 
