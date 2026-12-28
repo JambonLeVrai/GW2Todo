@@ -11,6 +11,7 @@ import { SUGGESTION_RULES, computeSuggestions } from '../suggestions/suggestionE
 
 const REFRESH_INTERVAL_MS = 60000;      // recalcul de l'affichage (timers) chaque minute
 const INVENTORY_TTL_MS = 30 * 60 * 1000; // re-fetch de l'inventaire toutes les 30 min
+const CACHE_KEY = 'gw2todo_inventory_cache'; // cache persisté dans localStorage
 
 const els = {
     list: null,
@@ -20,6 +21,26 @@ const els = {
 
 // Cache inventaire : évite de recharger l'API à chaque affichage
 let inventoryCache = { counts: {}, fetchedAt: 0, scannedAt: null };
+
+function loadCacheFromLocalStorage() {
+    try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+            const c = JSON.parse(raw);
+            if (c && c.counts && c.fetchedAt) inventoryCache = c;
+        }
+    } catch (e) {
+        console.warn('Cache inventaire illisible:', e);
+    }
+}
+
+function saveCacheToLocalStorage() {
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(inventoryCache));
+    } catch (e) {
+        console.warn('Cache inventaire non sauvegardé:', e);
+    }
+}
 
 function escapeHtml(str) {
     const div = document.createElement('div');
@@ -78,6 +99,19 @@ export async function refreshSuggestions(forceFetch = false) {
         return;
     }
 
+    // Restaure le dernier cache persisté (localStorage) si on n'a rien en mémoire
+    if (!inventoryCache.fetchedAt) loadCacheFromLocalStorage();
+
+    // Affiche immédiatement les dernières valeurs connues (cache mémoire ou localStorage)
+    if (inventoryCache.fetchedAt) {
+        renderSuggestions(
+            computeSuggestions({ counts: inventoryCache.counts, config: state.config, now: new Date() }),
+            inventoryCache.scannedAt
+        );
+    }
+
+    // Re-fetch en background si le cache est trop vieux (ou forcé) ; le message
+    // « Chargement… » n'apparaît que s'il n'existe aucun cache du tout
     const stale = !inventoryCache.fetchedAt || (Date.now() - inventoryCache.fetchedAt > INVENTORY_TTL_MS);
     if (stale || forceFetch) {
         const firstTime = !inventoryCache.fetchedAt;
@@ -86,15 +120,16 @@ export async function refreshSuggestions(forceFetch = false) {
             const ids = SUGGESTION_RULES.flatMap(r => [r.currencyId, ...(r.extraIds || [])].filter(Boolean));
             const { counts, scannedAt } = await fetchItemCounts(ids);
             inventoryCache = { counts, fetchedAt: Date.now(), scannedAt };
+            saveCacheToLocalStorage();
+            renderSuggestions(
+                computeSuggestions({ counts: inventoryCache.counts, config: state.config, now: new Date() }),
+                scannedAt
+            );
         } catch (error) {
             console.error('refreshSuggestions:', error);
-            // Si on a déjà un cache, on le garde et on continue sans message
             if (firstTime) renderMessage('Erreur API GW2 : ' + escapeHtml(error.message), true);
         }
     }
-
-    const suggestions = computeSuggestions({ counts: inventoryCache.counts, config: state.config, now: new Date() });
-    renderSuggestions(suggestions, inventoryCache.scannedAt);
 }
 
 function renderMessage(html, isError = false) {
