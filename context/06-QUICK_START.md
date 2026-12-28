@@ -288,10 +288,19 @@ import { stringify } from 'https://cdn.jsdelivr.net/npm/@iarna/toml@2.2.5/+esm';
 
 ## Testing rapide
 
-### Sans serveur
-Ouvrir directement `index.html` dans un navigateur (fonctionne pour le développement)
+### Avec serveur local (obligatoire)
+L'application utilise des modules ES (`<script type="module">` + `import`), que les navigateurs **bloquent en `file://`** (erreur CORS, origin `null`). Il faut donc toujours la servir en HTTP :
 
-### Avec serveur local
+```bash
+# Depuis la racine du projet (C:\Dev\GW2Todo)
+cd C:\Dev\GW2Todo
+python -m http.server 8000
+```
+
+Puis ouvrir **http://localhost:8000** dans le navigateur.
+
+### Alternative : Live Server (VS Code)
+Clic droit sur `index.html` → « Open with Live Server » (sert automatiquement en HTTP sur un port local).
 
 ```bash
 # Python
@@ -311,10 +320,15 @@ Puis ouvrez `http://localhost:8000` dans votre navigateur.
 ## Résolution des problèmes courants
 
 ### Problème : Les modules ES ne se chargent pas
-**Solution** : 
-- Utiliser `<script type="module">` dans HTML
-- Vérifier que le serveur sert les fichiers avec le bon MIME type
-- Ouvrir via un serveur local (pas file://)
+Erreur typique en ouvrant `index.html` directement (double-clic, `file://`) :
+```
+Access to script at 'file:///C:/Dev/GW2Todo/assets/js/main.js' from origin 'null'
+has been blocked by CORS policy: Cross origin requests are only supported for
+protocol schemes: http, https, ...
+```
+**Solution** : ne PAS ouvrir le fichier en `file://`. Lancer un serveur local (`python -m http.server 8000`) et ouvrir `http://localhost:8000`. Les modules ES exigent une origine HTTP(S).
+- Vérifier que le serveur sert les `.js` avec le bon MIME type (`application/javascript`)
+- Ne pas lancer Chrome avec `--allow-file-access-from-files` (contournement non sécurisé)
 
 ### Problème : LocalStorage ne sauvegarde pas
 **Solution** :
