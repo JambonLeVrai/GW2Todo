@@ -11,6 +11,7 @@
 
 import { state, saveStateToLocalStorage, loadStateFromLocalStorage } from '../state/stateManager.js';
 import { exportConfigToString } from '../config/configManager.js';
+import { getApiKey, setApiKey, validateApiKey } from '../api/gw2Api.js';
 
 // ============================================
 // State de l'éditeur
@@ -80,7 +81,13 @@ export function openConfigEditor() {
     
     // Charger la configuration actuelle
     loadConfigToEditor();
-    
+
+    // Pré-remplir la clé API enregistrée
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    if (apiKeyInput) apiKeyInput.value = getApiKey();
+    const apiKeyStatus = document.getElementById('apiKeyStatus');
+    if (apiKeyStatus) apiKeyStatus.textContent = getApiKey() ? 'Une clé est enregistrée localement.' : '';
+
     // Afficher la modal
     editorElements.modal.classList.add('modal--active');
     document.body.style.overflow = 'hidden';
@@ -762,6 +769,38 @@ export function setupEditorEventListeners() {
                 importStateFromJson(e.target.files[0]);
             }
             e.target.value = '';
+        });
+    }
+
+    // Clé API GW2 (onglet Global Settings)
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const apiKeyStatus = document.getElementById('apiKeyStatus');
+    const setApiKeyStatus = (msg, isError = false) => {
+        if (apiKeyStatus) {
+            apiKeyStatus.textContent = msg;
+            apiKeyStatus.style.color = isError ? 'var(--danger, #c0392b)' : '';
+        }
+    };
+    const btnSaveApiKey = document.getElementById('btnSaveApiKey');
+    const btnTestApiKey = document.getElementById('btnTestApiKey');
+    if (btnSaveApiKey && apiKeyInput) {
+        btnSaveApiKey.addEventListener('click', () => {
+            setApiKey(apiKeyInput.value);
+            setApiKeyStatus(getApiKey() ? 'Clé enregistrée localement (localStorage).' : 'Clé vide enregistrée.');
+        });
+    }
+    if (btnTestApiKey && apiKeyInput) {
+        btnTestApiKey.addEventListener('click', async () => {
+            setApiKey(apiKeyInput.value);
+            setApiKeyStatus('Test en cours…');
+            try {
+                const r = await validateApiKey();
+                setApiKeyStatus(r.missing.length
+                    ? `Compte ${r.name} — scopes manquants : ${r.missing.join(', ')}`
+                    : `OK — compte ${r.name}, scopes ${r.scopes.join(', ')}`, r.missing.length > 0);
+            } catch (error) {
+                setApiKeyStatus('Erreur : ' + error.message, true);
+            }
         });
     }
     

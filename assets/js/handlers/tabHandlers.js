@@ -12,7 +12,7 @@ import { elements } from '../ui/uiManager.js';
  * 
  * @param {string} tabId - L'ID de l'onglet
  */
-export function switchTab(tabId) {
+export async function switchTab(tabId) {
     state.currentTab = tabId;
     
     // Mettre à jour les onglets
@@ -27,6 +27,12 @@ export function switchTab(tabId) {
         elements.tabPanes.forEach(pane => {
             pane.classList.toggle('tab-pane--active', pane.id === `${tabId}Pane`);
         });
+    }
+    
+    // Rafraîchir les suggestions quand on ouvre l'onglet
+    if (tabId === 'suggestions') {
+        const { refreshSuggestions } = await import('../ui/suggestionsPanel.js');
+        refreshSuggestions();
     }
     
     // Sauvegarder l'onglet courant

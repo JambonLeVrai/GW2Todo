@@ -1231,3 +1231,105 @@ body {
     margin-top: var(--space-sm);
     font-style: italic;
 }
+
+/* ============================================
+   Suggestions tab
+   ============================================ */
+.suggestions {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: var(--space-md);
+}
+
+.suggestions__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+}
+
+.suggestions__title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+}
+
+.suggestions__hint {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    font-style: italic;
+}
+
+.suggestions__meta {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    margin: var(--space-xs) 0;
+}
+
+.suggestions__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.suggestions__message {
+    color: var(--text-muted);
+    padding: var(--space-md);
+}
+
+.suggestions__message--error {
+    color: var(--danger, #c0392b);
+}
+
+.suggestion {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: flex-start;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    border-radius: var(--radius-md, 8px);
+    background: var(--surface-2, rgba(255, 255, 255, 0.04));
+}
+
+.suggestion--p1 { border-left: 4px solid #e74c3c; }
+.suggestion--p2 { border-left: 4px solid #e67e22; }
+.suggestion--p3 { border-left: 4px solid #f1c40f; }
+.suggestion--p4 { border-left: 4px solid #3498db; }
+.suggestion--p5 { border-left: 4px solid #7f8c8d; }
+
+.suggestion__badge {
+    font-weight: 700;
+    font-size: var(--font-size-xs);
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    white-space: nowrap;
+}
+
+.suggestion__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.suggestion__title {
+    font-weight: 600;
+}
+
+.suggestion__reason {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+.suggestion__currency {
+    font-size: var(--font-size-xs);
+}
+
+.suggestion__event {
+    font-size: var(--font-size-xs);
+    font-family: monospace;
+}
+
+.suggestion__event--active {
+    color: #e74c3c;
+    font-weight: 700;
+}

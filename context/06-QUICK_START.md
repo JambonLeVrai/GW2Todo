@@ -311,6 +311,22 @@ Puis **double-clic sur `index-standalone.html`** — aucun serveur requis.
 
 Après chaque édition de la config dans l'éditeur (« Save & Export to defaultConfig.toml »), remplace `assets/js/config/defaultConfig.toml` par le fichier téléchargé : le prochain `GW2Todo.bat` ré-embarquera la nouvelle config.
 
+### Suggestions automatiques (clé API GW2)
+L'onglet **Suggestions** croise votre inventaire GW2 (via l'API officielle) avec les timers d'events de la config pour proposer quoi faire en priorité :
+
+1. Créez une clé API sur https://account.arena.net/applications avec les scopes **`account`**, **`characters`**, **`inventories`**.
+2. ⚙️ → onglet **Global Settings** → collez la clé → « Enregistrer la clé » (stockée en localStorage uniquement) → « Tester la clé » pour valider.
+3. Ouvrez l'onglet **Suggestions** → « Refresh » (auto-refresh toutes les 60 s quand l'onglet est visible).
+
+Règles implémentées (seuils de monnaies, `assets/js/suggestions/suggestionEngine.js`) :
+- **P1** : Drakkar et Hammerhart Rumble quand l'event est up (±5 min), sans condition de monnaie.
+- **P2** : meta imminente (±5 min) dont la monnaie est sous le seuil — writs EoD (100) → Aetherblade Assault / Kaineng Blackout / Aspenwood + Gang War / Battle for the Jade Sea ; Curious Mursaat Remnants (100) → A Titanic Voyage ; Static Charge (1000) → Unlocking the Wizard's Tower ; Pinch of Stardust (1000) → Defense of Amnytas. Si aucune meta n'est imminente, les zones Janthir (shards < 100) passent P2.
+- **P3** : zones Janthir (Shards of Lowland Shore / Janthir Syntri / Mistburned Barrens < 100) quand une meta est imminente.
+- **P4** : metas dont la monnaie manque mais event pas imminente (à prévoir, avec prochain horaire).
+- **P5** : Calcified Gasp (< 1000, Inner Nayos — meta pas sur timer) et Fine Rift Essence (< 4000).
+
+L'API est appelée avec `?access_token=` (l'API GW2 renvoie `Access-Control-Allow-Origin: *`), donc ça fonctionne aussi en `file://`. L'inventaire lu = inventaire partagé + banque + sacs de tous les personnages.
+
 ### Avec serveur local (développement)
 L'application utilise des modules ES (`<script type="module">` + `import`), que les navigateurs **bloquent en `file://`** (erreur CORS, origin `null`). Il faut donc toujours la servir en HTTP :
 

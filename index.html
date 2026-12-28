@@ -37,6 +37,10 @@
                     <span class="tabs__label">Weekly</span>
                     <span class="tabs__count" id="weeklyCount">0/0</span>
                 </button>
+                <button class="tabs__tab" data-tab="suggestions" id="tabSuggestions">
+                    <span class="tabs__icon">&#128161;</span>
+                    <span class="tabs__label">Suggestions</span>
+                </button>
             </nav>
 
             <!-- Tab Content -->
@@ -62,6 +66,19 @@
                     </div>
                     <div class="columns" id="weeklyColumns">
                         <!-- Columns will be generated dynamically -->
+                    </div>
+                </section>
+
+                <!-- Suggestions Tab -->
+                <section class="tab-pane" id="suggestionsPane">
+                    <div class="suggestions">
+                        <div class="suggestions__header">
+                            <h2 class="suggestions__title">Suggested content</h2>
+                            <button class="btn btn--secondary" id="btnRefreshSuggestions">&#8635; Refresh</button>
+                        </div>
+                        <p class="suggestions__hint">Priorités calculées depuis votre inventaire GW2 (clé API) et les timers d'events de la config. Meta imminente (&plusmn;5 min) = priorité max.</p>
+                        <p class="suggestions__meta" id="suggestionsMeta"></p>
+                        <div class="suggestions__list" id="suggestionsList"></div>
                     </div>
                 </section>
             </div>
@@ -132,6 +149,18 @@
                     <div class="config-panel" id="configSettingsPanel">
                         <h3>Global Settings</h3>
                         <div class="config-section">
+                            <h4>Clé API Guild Wars 2</h4>
+                            <p class="config-hint">Créez une clé sur <a href="https://account.arena.net/applications" target="_blank" rel="noopener">account.arena.net/applications</a> avec les scopes <code>account</code>, <code>characters</code> et <code>inventories</code>. Elle sert à lire votre inventaire pour l'onglet Suggestions. Stockée uniquement dans le localStorage de ce navigateur.</p>
+                            <label class="config-label">
+                                API key:
+                                <input type="password" id="apiKeyInput" class="config-input" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off">
+                            </label>
+                            <button class="btn btn--secondary" id="btnSaveApiKey">Enregistrer la clé</button>
+                            <button class="btn btn--secondary" id="btnTestApiKey">Tester la clé</button>
+                            <p class="config-hint" id="apiKeyStatus"></p>
+                        </div>
+                        <div class="config-section">
+                            <h4>État de l'application</h4>
                             <p>Export / import the full application state (configuration + task progress) as JSON.
                             Useful to migrate between origins (file:// vs http://localhost:8000) or to back up.</p>
                             <button class="btn btn--secondary" id="btnExportState">Export state (JSON)</button>

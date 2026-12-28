@@ -15,6 +15,7 @@ import { state, saveStateToLocalStorage, loadStateFromLocalStorage } from './sta
 import { cacheElements, elements, renderUI, startTimers, addProgressAnimationCSS } from './ui/uiManager.js';
 import { setupEventListeners } from './handlers/eventHandlers.js';
 import { setupEditorEventListeners } from './ui/configEditor.js';
+import { initSuggestionsPanel } from './ui/suggestionsPanel.js';
 import { startResetChecker, initializeTaskState, cleanupOrphanTasks } from './tasks/taskManager.js';
 
 // ============================================
@@ -29,6 +30,7 @@ async function init() {
         cacheElements();
         setupEventListeners();
         setupEditorEventListeners();
+        initSuggestionsPanel();
         
         // Charger la configuration par défaut
         state.config = await loadDefaultConfig();
@@ -99,6 +101,9 @@ window.addEventListener('beforeunload', () => {
     }
     if (state.timers.resetInterval) {
         clearInterval(state.timers.resetInterval);
+    }
+    if (state.timers.suggestionsInterval) {
+        clearInterval(state.timers.suggestionsInterval);
     }
     // Sauvegarder une dernière fois avant de quitter
     saveStateToLocalStorage();
