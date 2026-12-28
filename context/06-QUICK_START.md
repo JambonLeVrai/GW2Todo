@@ -288,7 +288,10 @@ import { stringify } from 'https://cdn.jsdelivr.net/npm/@iarna/toml@2.2.5/+esm';
 
 ## Testing rapide
 
-### Mode standalone (sans serveur, file://) — recommandé pour l'usage quotidien
+### Lanceur unique (recommandé) : double-clic sur `GW2Todo.bat`
+À la racine du projet, **double-cliquez sur `GW2Todo.bat`** : il reconstruit le bundle standalone puis ouvre la page dans votre navigateur par défaut. Aucun serveur requis, toujours à jour.
+
+### Mode standalone manuel (sans serveur, file://)
 Les modules ES sont bloqués en `file://` (CORS, origin `null`), donc on génère un bundle unique en **script classique**, que `file://` sait charger :
 
 ```bash
