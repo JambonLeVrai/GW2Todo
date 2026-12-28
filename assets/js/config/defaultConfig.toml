@@ -1,0 +1,184 @@
+[Daily]
+# Daily tasks - all reset at midnight (00:00)
+reset_time = "02:00"
+
+[[Daily.tasks]]
+title = "Daily Wizard's Vault"
+max_count = 1
+category = "solo"
+
+[[Daily.tasks]]
+title = "Daily Gobblers"
+max_count = 1
+category = "solo"
+
+[[Daily.tasks]]
+title = "Bjora Marches Eternal Ice farm"
+max_count = 1
+category = "solo"
+waypoint = "[&BCcMAAA=]"
+
+[[Daily.tasks]]
+title = "Sandswept Isles - Difluorite Crystal farm"
+max_count = 1
+category = "solo"
+waypoint = "[&BEMLAAA=]"
+
+[[Daily.tasks]]
+title = "Domain of Istan - Sunspear Cache farm"
+max_count = 1
+category = "solo"
+waypoint = "[&BAkLAAA=]"
+
+[[Daily.tasks]]
+title = "Daily T4 Fractals"
+max_count = 3
+category = "organized_group"
+
+[[Daily.tasks]]
+title = "Daily Rec Fractals"
+max_count = 3
+category = "organized_group"
+
+[[Daily.tasks]]
+title = "Daily Raid Bounties"
+max_count = 4
+category = "organized_group"
+
+[[Daily.tasks]]
+title = "Night Bosses - Matriarch"
+max_count = 1
+category = "overworld_group"
+event_times = ["0:10", "2:10", "4:10", "6:10", "8:10", "10:10", "12:10", "14:10", "16:10", "18:10", "20:10", "22:10"]
+
+[[Daily.tasks]]
+title = "Leyline Anomaly"
+max_count = 1
+category = "overworld_group"
+event_times = ["00:20", "02:20", "04:20", "06:20", "08:20", "10:20", "12:20", "14:20", "16:20", "18:20", "20:20", "22:20"]
+
+[[Daily.tasks]]
+title = "Lowland Shore Sniff"
+max_count = 1
+category = "solo"
+
+[[Daily.tasks]]
+title = "Shipwreck Strand - Mirrors"
+max_count = 1
+category = "solo"
+
+[[Daily.tasks]]
+title = "Starlit Weald - Mirrors"
+max_count = 1
+category = "solo"
+
+[[Daily.tasks]]
+title = "Eternity's Garden - Mirrors"
+max_count = 1
+category = "solo"
+
+[[Daily.tasks]]
+title = "Aetherblade Assault"
+max_count = 1
+category = "overworld_group"
+event_times = ["01:30", "03:30", "05:30", "07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30", "23:30"]
+
+[[Daily.tasks]]
+title = "Aspenwood"
+max_count = 1
+category = "overworld_group"
+event_times = ["01:40", "03:40", "05:40", "07:40", "09:40", "11:40", "13:40", "15:40", "17:40", "19:40", "21:40", "23:40"]
+
+[[Daily.tasks]]
+title = "Kaineng Blackout"
+max_count = 1
+category = "overworld_group"
+event_times = ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"]
+
+[[Daily.tasks]]
+title = "Gang war of Echovald"
+max_count = 1
+category = "overworld_group"
+event_times = ["00:30", "02:30", "04:30", "06:30", "08:30", "10:30", "12:30", "14:30", "16:30", "18:30", "20:30", "22:30"]
+
+[[Daily.tasks]]
+title = "The Battle for the Jade Sea"
+max_count = 1
+category = "overworld_group"
+event_times = ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"]
+
+[[Daily.tasks]]
+title = "Unlocking the Wizard's Tower"
+max_count = 1
+category = "overworld_group"
+event_times = ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"]
+
+[[Daily.tasks]]
+title = "Defense of Amnytas"
+max_count = 1
+category = "solo"
+event_times = ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"]
+
+[Weekly]
+# Weekly tasks - all reset on Monday at midnight
+reset_day = "monday"
+reset_time = "09:30"
+
+[[Weekly.tasks]]
+title = "SotO Weekly Gobbler"
+max_count = 42
+category = "solo"
+
+[[Weekly.tasks]]
+title = "Weekly Antique Summoning Stones"
+max_count = 5
+category = "solo"
+
+[[Weekly.tasks]]
+title = "Fractal Clovers"
+max_count = 10
+category = "solo"
+
+[[Weekly.tasks]]
+title = "Raid Clovers"
+max_count = 15
+category = "solo"
+
+[[Weekly.tasks]]
+title = "WvW Clovers"
+max_count = 5
+category = "solo"
+
+[[Weekly.tasks]]
+title = "Weekly Wizard's Vault"
+max_count = 1
+category = "solo"
+
+[[Weekly.tasks]]
+title = "Soto CMvergences"
+max_count = 5
+category = "organized_group"
+event_times = ["15:15"]
+event_day = "saturday"
+
+[[Weekly.tasks]]
+title = "Janthir CMvergences"
+max_count = 3
+category = "organized_group"
+event_times = ["15:15"]
+event_day = "sunday"
+
+[[Weekly.tasks]]
+title = "Shards of Lowland Shore"
+max_count = 21
+category = "solo"
+
+[[Weekly.tasks]]
+title = "Shards of Janthir Syntri"
+max_count = 21
+category = "solo"
+
+[[Weekly.tasks]]
+title = "Shards of Mistburned Barrens"
+max_count = 20
+category = "solo"

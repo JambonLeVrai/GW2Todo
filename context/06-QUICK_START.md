@@ -1,0 +1,380 @@
+# GW2Todo - Guide de démarrage rapide
+
+## Pour commencer immédiatement
+
+Ce dossier contient toute la documentation nécessaire pour développer l'application GW2Todo. Voici comment l'utiliser efficacement avec Mistral Vibe.
+
+---
+
+## Structure du dossier de contexte
+
+```
+context/
+├── 00-OVERVIEW.md              # Vue d'ensemble du projet + historique des versions
+├── 01-REQUIREMENTS.md           # Spécifications fonctionnelles détaillées
+├── 02-ARCHITECTURE.md           # Architecture technique et structure des fichiers
+├── 03-DESIGN_GUIDELINES.md      # Guidelines de design (UI/UX, couleurs, typographie)
+├── 04-DEVELOPMENT_GUIDELINES.md # Bonnes pratiques de développement
+├── 05-TECHNICAL_DETAILS.md      # Détails techniques (TOML, LocalStorage, dates)
+└── 06-QUICK_START.md            # Ce fichier - Guide de démarrage
+```
+
+**Nouveautés documentées** :
+- Version 3.0 : Event Day pour les tâches weekly (jour spécifique + heure)
+- Version 2.0 : Architecture modulaire, éditeur de configuration intégré, générateur d'event times
+- Retrait des anciens boutons import/export au profit d'un éditeur unifié
+- Format 24h pour tous les champs d'heure
+
+---
+
+## Étapes pour démarrer le développement
+
+### Étape 1 : Lire la documentation dans l'ordre
+
+1. **00-OVERVIEW.md** → Comprendre le projet, ses objectifs, philosophie + historique des versions
+2. **01-REQUIREMENTS.md** → Connaître les fonctionnalités **implémentées** (TOML, gestion des tâches, etc.)
+3. **02-ARCHITECTURE.md** → Comprendre la structure technique **actuelle** (modules ES6)
+4. **03-DESIGN_GUIDELINES.md** → Connaître l'UI/UX actuelle (header simplifié, éditeur modal)
+5. **04-DEVELOPMENT_GUIDELINES.md** → Apprendre les conventions de code
+6. **05-TECHNICAL_DETAILS.md** → Comprendre les implémentations spécifiques (TOML, dates)
+
+### Étape 2 : Créer la structure de base
+
+```bash
+# Créer la structure de fichiers
+mkdir -p GW2Todo/assets/css
+mkdir -p GW2Todo/assets/js/config
+mkdir -p GW2Todo/assets/js/tasks
+mkdir -p GW2Todo/assets/js/storage
+mkdir -p GW2Todo/assets/js/ui
+mkdir -p GW2Todo/assets/js/utils
+```
+
+### Étape 3 : Implémenter par modules (ordre recommandé)
+
+1. **Utils** (ne dépend de rien)
+   - `assets/js/utils/dateUtils.js`
+   - `assets/js/utils/domUtils.js`
+
+2. **Config** (dépend de utils)
+   - `assets/js/config/configManager.js`
+   - `assets/js/config/defaultConfig.toml`
+
+3. **Storage** (ne dépend de rien)
+   - `assets/js/storage/storageManager.js`
+
+4. **Tasks** (dépend de utils, storage)
+   - `assets/js/tasks/taskModel.js`
+   - `assets/js/tasks/taskManager.js`
+
+5. **UI** (dépend de tout le reste)
+   - `assets/js/ui/filters.js`
+   - `assets/js/ui/sorter.js`
+   - `assets/js/ui/taskRenderer.js`
+   - `assets/js/ui/uiController.js`
+
+6. **Main** (point d'entrée)
+   - `assets/js/main.js`
+   - `index.html`
+   - `assets/css/styles.css`
+
+---
+
+## Commandes Vibe pour développer
+
+### Créer un fichier avec documentation
+
+```
+Prompt pour Vibe :
+"Crée le fichier assets/js/utils/dateUtils.js avec :
+1. Un en-tête de module JSDoc
+2. La constante DAYS comme dans 05-TECHNICAL_DETAILS.md
+3. Les fonctions getNextResetTime, getNextDailyReset, getNextWeeklyReset, parseTime
+4. Les fonctions isTaskOverdue et isTaskDueToday
+5. La fonction getPreviousResetTime (private)
+6. Toute fonction doit être documentée avec JSDoc complet
+7. Respecter les conventions de 04-DEVELOPMENT_GUIDELINES.md"
+```
+
+### Créer le HTML de base
+
+```
+Prompt pour Vibe :
+"Crée index.html avec :
+1. Structure HTML5 sémantique
+2. Le titre 'GW2Todo - Todolist pour Guild Wars 2'
+3. Un header avec le logo GW2Todo et les boutons d'action (paramètres, import, export)
+4. Une section controls avec les filtres et le sélecteur de tri
+5. Une section pour la barre de progression
+6. Une section task-grid pour les cartes de tâches
+7. Un aside pour les statistiques
+8. Les modals pour import/export/notes
+9. Le script main.js en type=module
+10. Respecter la structure HTML de 03-DESIGN_GUIDELINES.md"
+```
+
+### Créer le CSS
+
+```
+Prompt pour Vibe :
+"Crée assets/css/styles.css avec :
+1. Les variables CSS pour la palette de couleurs de 03-DESIGN_GUIDELINES.md
+2. Le système de spacing en variables CSS
+3. Le reset de base
+4. Les styles pour le header
+5. Les styles pour les cartes de tâches selon leur état (normal, complétée, en retard, due aujourd'hui)
+6. Les styles pour les boutons
+7. Les styles pour les modals
+8. Les media queries pour le responsive design
+9. Les animations (pulse pour en retard, checkmark pour complétion)
+10. Respecter BEM pour le nommage des classes"
+```
+
+---
+
+## Exemple de session de développement
+
+### Session 1 : Module dateUtils
+
+```
+Toi : "Crée le fichier assets/js/utils/dateUtils.js selon les spécifications dans 05-TECHNICAL_DETAILS.md"
+
+Vibe :
+- Lit 05-TECHNICAL_DETAILS.md section 3
+- Lit 04-DEVELOPMENT_GUIDELINES.md pour les conventions
+- Crée le fichier avec toute la documentation JSDoc
+- Respecte le format exact du code dans les exemples
+```
+
+### Session 2 : Configuration par défaut
+
+```
+Toi : "Crée le fichier assets/js/config/defaultConfig.toml avec les tâches par défaut de 05-TECHNICAL_DETAILS.md section 5"
+
+Vibe :
+- Copie le contenu TOML exact
+- Ajoute un commentaire en haut expliquant que c'est la config par défaut
+```
+
+### Session 3 : ConfigManager
+
+```
+Toi : "Crée assets/js/config/configManager.js avec :
+- loadConfig(tomlString) qui parse et valide
+- getDefaultConfig() qui retourne la config par défaut
+- validateConfig(config) qui valide selon 05-TECHNICAL_DETAILS.md
+- exportConfig(config) qui retourne une string TOML
+Utilise le parseur toml-js depuis CDN comme montré dans 05-TECHNICAL_DETAILS.md"
+```
+
+---
+
+## Raccourcis pour Vibe
+
+### Pour les fonctions
+- **Toujours inclure** : `@param`, `@returns`, `@throws` (si applicable), `@example`
+- **Format** : Utiliser le style de documentation de 04-DEVELOPMENT_GUIDELINES.md
+- **Longueur** : Maximum 30 lignes par fonction
+
+### Pour le CSS
+- **Variables** : Toujours utiliser des variables CSS pour les couleurs et spacing
+- **BEM** : Utiliser la convention BEM pour les classes
+- **Commentaires** : Diviser en sections logiques
+
+### Pour le HTML
+- **Sémantique** : Utiliser les bonnes balises (`<button>`, `<nav>`, `<main>`, `<article>`, etc.)
+- **Accessibilité** : Toujours inclure `aria-label`, `alt`, etc.
+- **Structure** : Suivre l'exemple dans 03-DESIGN_GUIDELINES.md
+
+---
+
+## Checklist pour valider un module
+
+Avant de passer au module suivant, vérifiez :
+
+- [ ] Toutes les fonctions ont un JSDoc complet
+- [ ] Les noms suivent les conventions (camelCase, PascalCase, etc.)
+- [ ] Aucune fonction ne dépasse 30 lignes
+- [ ] Les erreurs sont correctement gérées
+- [ ] Le code passe le linting (si ESLint est configuré)
+- [ ] Le module est testable indépendamment
+- [ ] Les dépendances sont clairement documentées
+
+---
+
+## Order de développement recommandé
+
+### MVP (Minimum Viable Product)
+
+1. **dateUtils.js** - Gestion des dates
+2. **domUtils.js** - Utilitaires DOM
+3. **storageManager.js** - Persistance
+4. **defaultConfig.toml** - Configuration par défaut
+5. **configManager.js** - Gestion de la config
+6. **taskModel.js** - Modèle de données Task
+7. **taskManager.js** - Logique métier
+8. **filters.js + sorter.js** - Filtrage et tri
+9. **taskRenderer.js** - Rendu des tâches
+10. **uiController.js** - Contrôleur UI
+11. **main.js** - Initialisation
+12. **index.html** - Structure HTML
+13. **styles.css** - Styles CSS
+
+### Améliorations
+
+14. Import/Export de configuration
+15. Import/Export de l'état
+16. Statistiques avancées
+17. Streaks (série de jours)
+18. Thème sombre/clair
+
+---
+
+## Astuces pour Vibe
+
+### Pour de meilleurs résultats
+
+1. **Soyez spécifique** : "Crée la fonction X avec les paramètres Y qui fait Z"
+2. **Referencez les fichiers de contexte** : "Comme décrit dans 02-ARCHITECTURE.md section..."
+3. **Demandez des sous-parties** : Plutôt que "créer tout le module", demandez "créer la fonction A", puis "créer la fonction B"
+4. **Validez chaque étape** : Vérifiez que le code généré correspond à vos attentes avant de passer à la suite
+
+### Exemple de prompt efficace
+
+```
+"Crée la fonction getNextResetTime dans assets/js/utils/dateUtils.js.
+
+Requirements :
+- Signature : export function getNextResetTime(task)
+- Paramètres : task avec {frequency, reset_time, reset_day}
+- Retour : Date de la prochaine réinitialisation
+- Utilise les fonctions privées getNextDailyReset et getNextWeeklyReset
+- Doit gérer les tâches daily et weekly
+- Default : daily à minuit si frequency non reconnue
+- Documentation JSDoc complète avec @param, @returns, @example
+- Respecter le code exact de 05-TECHNICAL_DETAILS.md section 3
+
+Note : Ne crée pas les autres fonctions pour l'instant, juste getNextResetTime."
+```
+
+### Exemple de prompt moins efficace
+
+```
+"Fais moi dateUtils.js"
+```
+
+---
+
+## Dépendances externes
+
+### TOML Parser (si vous choisissez de l'utiliser)
+
+```javascript
+// Dans votre code
+import { parse } from 'https://cdn.jsdelivr.net/npm/toml@0.5.0/+esm';
+import { stringify } from 'https://cdn.jsdelivr.net/npm/@iarna/toml@2.2.5/+esm';
+```
+
+**Alternative** : Utiliser le parseur minimal custom de 05-TECHNICAL_DETAILS.md
+
+### Framework CSS (optionnel)
+
+```html
+<!-- PicoCSS -->
+<link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.min.css">
+```
+
+---
+
+## Testing rapide
+
+### Sans serveur
+Ouvrir directement `index.html` dans un navigateur (fonctionne pour le développement)
+
+### Avec serveur local
+
+```bash
+# Python
+python -m http.server 8000
+
+# Node.js (nécessite npm)
+npx serve
+
+# PHP
+php -S localhost:8000
+```
+
+Puis ouvrez `http://localhost:8000` dans votre navigateur.
+
+---
+
+## Résolution des problèmes courants
+
+### Problème : Les modules ES ne se chargent pas
+**Solution** : 
+- Utiliser `<script type="module">` dans HTML
+- Vérifier que le serveur sert les fichiers avec le bon MIME type
+- Ouvrir via un serveur local (pas file://)
+
+### Problème : LocalStorage ne sauvegarde pas
+**Solution** :
+- Vérifier qu'il n'y a pas d'erreurs dans la console
+- Vérifier que le code est bien exécuté (pas d'erreur avant)
+- Tester avec `localStorage.setItem('test', 'value')` dans la console
+
+### Problème : Le parseur TOML ne fonctionne pas
+**Solution** :
+- Vérifier l'URL du CDN
+- Vérifier que le fichier est bien en TOML valide
+- Utiliser le parseur custom minimal comme fallback
+
+---
+
+## Ressources utiles
+
+- **TOML** : https://toml.io/
+- **LocalStorage** : https://developer.mozilla.org/fr/docs/Web/API/Window/localStorage
+- **ES Modules** : https://developer.mozilla.org/fr/docs/Web/JavaScript/Guide/Modules
+- **JSDoc** : https://jsdoc.app/
+- **Picocss** : https://picocss.com/
+- **BEM** : https://getbem.com/
+
+---
+
+## Questions fréquentes
+
+**Q : Puis-je utiliser un autre framework CSS ?**
+R : Oui, mais PicoCSS est recommandé pour son équilibre simplicité/design. Vous pouvez aussi faire du CSS custom.
+
+**Q : Puis-je ajouter des dépendances npm ?**
+R : Évitez si possible. L'objectif est zéro dépendance pour la simplicité.
+
+**Q : Comment gérer les icônes ?**
+R : Utilisez des emoji (recommandé) ou des SVG custom. Voir 03-DESIGN_GUIDELINES.md.
+
+**Q : Comment tester l'application ?**
+R : Ouvrez index.html dans un navigateur. Pour les tests unitaires, voir 04-DEVELOPMENT_GUIDELINES.md.
+
+**Q : Où stocker les images ?**
+R : Dans `assets/images/` si nécessaire. Mais les emoji devraient suffire.
+
+**Q : Comment gérer plusieurs thèmes ?**
+R : Utilisez des variables CSS et changez-les dynamiquement. Voir 03-DESIGN_GUIDELINES.md.
+
+---
+
+## Prochaines étapes après le MVP
+
+Une fois que vous avez implémenté le MVP (toutes les fonctionnalités de base) :
+
+1. **Tester** sur différents navigateurs
+2. **Valider** toutes les fonctionnalités
+3. **Optimiser** le code si nécessaire
+4. **Ajouter** les fonctionnalités avancées (V2, V3)
+5. **Documenter** le projet final
+
+---
+
+## Bon développement !
+
+Avec ces fichiers de contexte et ces guidelines, vous avez tout ce qu'il faut pour développer GW2Todo de manière structurée et maintenable. N'hésitez pas à vous référer aux fichiers du dossier `context/` à tout moment pendant le développement.
